@@ -1,66 +1,15 @@
-<!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ANTVERSE · Nesting</title>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-<script src="game.js?v=3" defer></script>
-<main>
-<header><strong>ANTVERSE</strong><span id="rank"></span></header>
-<nav aria-label="Game sections">
-<button class="action" data-screen="play" aria-current="page">Play</button>
-<button class="action" data-screen="characters">Characters</button>
-<button class="action" data-screen="abilities">Abilities</button>
-</nav>
-<div id="play" class="screen">
-<aside class="showcase">
-<div><strong>Antoan Anstian</strong><small>LEVEL 50 · +5 PER TAP</small></div>
-<button class="action" id="showcase-select">Play as Antoan</button>
-</aside>
-<section class="hero">
-<p class="eyebrow" id="active-character">Queen Berenice</p>
-<h1>Nesting</h1>
-<div class="score"><span id="dust">0</span><small>STARDUST</small></div>
-<button id="tap" aria-label="Harvest stardust"><span aria-hidden="true">✦</span></button>
-<p id="yield"></p>
-<div class="energy"><span>⚡ Energy</span><span id="energy"></span></div>
-<progress id="meter" max="100" value="100" aria-label="Energy"></progress>
-</section>
-<section class="inventory">
-<h2>Colony upgrades</h2>
-<div id="upgrades"></div>
-<h2>Player results</h2>
-<dl class="results">
-<div><dt>Total taps</dt><dd id="total-taps"></dd></div>
-<div><dt>Stardust harvested</dt><dd id="total-harvest"></dd></div>
-<div><dt>Expeditions completed</dt><dd id="expeditions"></dd></div>
-</dl>
-<h2>Daily expedition</h2>
-<p id="quest"></p>
-<button id="claim" class="action">Claim reward</button>
-</section>
-</div>
-<section id="characters" class="screen shop" hidden>
-<h1>Character shop</h1>
-<p class="balance"></p>
-<h2>Select character</h2>
-<div id="roster"></div>
-<h2>Unlock characters</h2>
-<div id="character-shop"></div>
-</section>
-<section id="abilities" class="screen shop" hidden>
-<h1>Ability shop</h1>
-<p class="balance"></p>
-<div id="ability-shop"></div>
-<h2>Mutation lab</h2>
-<p>Merge a force and its paired element through The Fifth. Choose one of the recipe’s three traits.</p>
-<p id="trait-count"></p>
-<label for="recipe">Force + element</label>
-<select id="recipe"></select>
-<p id="mutation-core"></p>
-<div id="traits"></div>
-</section>
-<p id="notice" role="status"></p>
-</main>
-</html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b0f"><title>ANTVERSE · Colony Ascension</title><meta name="description" content="Tap, evolve and defend the ANTVERSE colony."><script src="https://telegram.org/js/telegram-web-app.js?65"></script><link rel="stylesheet" href="style.css?v=4"></head><body>
+<div class="shell"><header><a class="brand" href="#" data-tab="colony"><span class="mark">✦</span><span>ANT<span>VERSE</span><small>COLONY ASCENSION</small></span></a><button id="profile" class="profile" aria-label="Profile and settings"><img src="https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/anton-portrait.webp" alt=""><span id="username">Explorer</span><span>⚙</span></button></header>
+<div class="layout"><aside class="sidebar"><div class="season"><span>◈ SEASON 01</span><h2>Rise of Cyber City</h2><p>Build your colony. Explore the universe.</p></div><nav id="desktopnav"></nav><div class="sidefooter">BMVERSE <span>·</span> V2.4.2<br><small>Game points only</small></div></aside><main><section id="colony" class="page active">
+<div class="topline"><div><div class="eyebrow">YOUR COLONY</div><h1>Command center</h1></div><button class="pill" id="daily">◉ Daily supply</button></div>
+<div class="stats"><div><small>ANT Points</small><strong class="points" id="points">0</strong></div><div><small>Per tap</small><strong id="power">+1</strong></div><div><small>Per hour</small><strong id="rate">0</strong></div></div>
+<div class="arena" id="arena"><div class="arena-head"><div><small>ACTIVE COMMANDER</small><strong id="heroName">Antoan Anstian</strong></div><span class="badge" id="rank">COMMANDER · LV 50</span></div><div class="ring ring1"></div><div class="ring ring2"></div><div class="ring ring3"></div><button class="hero" id="tap" aria-label="Tap commander to collect ANT points"><img id="heroImg" src="https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/anton-portrait.webp" alt="Antoan Anstian"><span class="target">✧</span></button><div id="effects"></div><div class="taplabel"><strong id="combo">TAP TO HARVEST</strong><small>Collect energy from the Cyber Core</small></div></div>
+<div class="energy"><span>⚡ <b id="energy">500 / 500</b></span><span class="muted">Recharges over time</span><div class="meter"><i id="energybar"></i></div></div>
+<div class="quick"><button id="refill"><span>⚡</span><div>Recharge<small>Full energy · daily</small></div></button><button data-tab="lab"><span>⬡</span><div>Ability shop<small>Grow power</small></div></button><button data-tab="galaxy"><span>◉</span><div>Explore<small>Send expeditions</small></div></button></div>
+<div class="mobile-results"><h3>Player results</h3><div><span>Total taps <b id="mobileTaps">0</b></span><span>Lifetime points <b id="mobileEarned">0</b></span><span>Expeditions <b id="mobileExpeditions">0</b></span></div></div><div class="mission-preview"><div><small>COLONY OBJECTIVE</small><h3 id="objective">Tap 100 times</h3><p id="objectiveProgress">0 / 100 taps</p></div><button data-tab="missions" class="secondary">Missions</button></div>
+</section><section id="lab" class="page"><div class="eyebrow">ENGINEERING</div><h1>Ability shop</h1><p>Spend ANT points to strengthen your colony.</p><div id="upgrades" class="cards"></div><section class="mutation"><div class="eyebrow">BMVERSE TRAITS ALGORITHM</div><h2>Mutation laboratory</h2><p>Merge a fundamental force with its paired element through The Fifth to create one of three possible traits. Each player can create three traits.</p><div class="mutation-flow"><span>Force + element</span><b>›</b><span>The Fifth</span><b>›</b><span>Mutation</span></div><label for="recipe">Select force and element</label><select id="recipe"></select><div class="mut-count" id="traitCount"></div><div id="traits" class="cards"></div></section></section>
+<section id="vault" class="page"><div class="topline"><div><div class="eyebrow">ANTVERSE COLLECTION</div><h1>Character & asset shop</h1></div><span id="vaultcount" class="badge"></span></div><p>Unlock original ANTVERSE characters and relics with game points.</p><div class="shop-section"><h2>Choose your commander</h2><div id="roster" class="catalog"></div></div><h2>Unlock assets</h2><div id="filters" class="filters"></div><div id="catalog" class="catalog"></div></section>
+<section id="galaxy" class="page"><div class="eyebrow">EXPLORATION</div><h1>Galaxy map</h1><p>Send your colony on expeditions. Return to claim supplies.</p><div id="expeditions" class="cards"></div></section>
+<section id="missions" class="page"><div class="eyebrow">ACHIEVEMENTS</div><h1>Mission board</h1><p>Complete milestones and collect rewards.</p><div id="missionList" class="cards"></div></section>
+</main><aside class="intel"><div class="intel-card"><div class="eyebrow">COLONY RANK</div><h2 id="rankName">Scout</h2><p id="rankInfo">0 XP to next rank</p><div class="meter"><i id="xpbar"></i></div><div class="rankicon">✧</div></div><div class="intel-card lineup"><img src="https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/lineup.webp" alt="Original ANTVERSE character lineup"><div><small>ORIGINAL HEROES</small><h3>Assemble your squad</h3><button class="secondary" data-tab="vault">Open shop</button></div></div><div class="intel-card"><div class="eyebrow">COLONY RECORD</div><div class="record"><span>Total taps</span><b id="totalTaps">0</b></div><div class="record"><span>Lifetime earned</span><b id="lifetime">0</b></div><div class="record"><span>Assets unlocked</span><b id="collected">1 / 21</b></div><div class="record"><span>Expeditions completed</span><b id="completed">0</b></div></div></aside></div><nav id="mobilenav" class="mobile-nav"></nav></div>
+<div id="toast" role="status"></div><dialog id="modal"><div id="modalbody"></div><button class="secondary close" id="close">Close</button></dialog><script src="catalog.js?v=4"></script><script src="game.js?v=4"></script></body></html>
