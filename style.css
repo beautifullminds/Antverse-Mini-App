@@ -15,3 +15,8 @@ nav{display:flex;gap:8px;margin-top:20px}nav button{flex:1}nav [aria-current]{ba
 .shop h1{font-size:2.5rem;margin:24px 0 12px}.shop p,.shop label{color:#cfb9e3}.shop p{line-height:1.4}
 select{display:block;width:100%;margin-top:8px;min-height:44px;padding:8px;background:#251830;color:inherit;border:1px solid #6c4b81;border-radius:9px;font:inherit}
 [hidden]{display:none!important}
+.showcase{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px;padding:12px;background:#241834;border:1px solid #56416d;border-radius:12px}
+.showcase small{display:block;margin-top:4px;color:#cfb9e3}
+.results{display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.results div{display:flex;justify-content:space-between;gap:12px}
+.results dd{margin:0;font-weight:700}

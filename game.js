@@ -25,7 +25,9 @@ const recipes = [
     ["Undertow", "Water", 1, 8], ["Bloom", "Nature", 0, 24], ["Spring", "Water", 0, 18]
   ] }
 ];
+const showcase = { id: "antoan", name: "Antoan Anstian", core: "Space", price: 0, level: 50, tap: 5, energy: 50 };
 const characters = [
+  showcase,
   { id: "berenice", name: "Queen Berenice", core: "The Fifth", price: 0, tap: 0, energy: 0 },
   { id: "warden", name: "Earth Warden", core: "Quintessence", price: 90, tap: 0, energy: 25 },
   { id: "scout", name: "Air Scout", core: "Space", price: 115, tap: 1, energy: 10 },
@@ -37,7 +39,7 @@ const traitPrice = 40;
 const allTraits = recipes.flatMap(recipe => recipe.traits);
 
 const element = id => document.getElementById(id);
-const fresh = { dust: 0, energy: 100, levels: [0, 0, 0], updated: Date.now(), day: "", taps: 0, claimed: false, owned: ["berenice"], character: "berenice", traits: [] };
+const fresh = { dust: 0, energy: 100, levels: [0, 0, 0], updated: Date.now(), day: "", taps: 0, claimed: false, owned: ["berenice"], character: "berenice", traits: [], totalTaps: 0, totalHarvest: 0, expeditions: 0 };
 let state = fresh;
 try {
   const saved = JSON.parse(localStorage.getItem(key));
@@ -46,7 +48,9 @@ try {
   // Play remains available if browser storage is blocked.
 }
 
-const selected = () => characters.find(character => character.id === state.character) ?? characters[0];
+// The showcase is available on both new and existing saves.
+if (!state.owned.includes(showcase.id)) state.owned = [...state.owned, showcase.id];
+const selected = () => characters.find(character => character.id === state.character) ?? characters[1];
 const traitBonus = index => allTraits.reduce((sum, trait) => sum + (state.traits.includes(trait[0]) ? trait[index] : 0), 0);
 const capacity = () => 100 + 20 * state.levels[1] + selected().energy + traitBonus(3);
 const tapYield = () => 1 + state.levels[0] + 2 * state.levels[2] + selected().tap + traitBonus(2);
@@ -116,9 +120,7 @@ const characterRows = characters.map(character => {
   const details = character.core + " · +" + character.tap + " per tap · +" + character.energy + " max energy";
   const select = shopRow(element("roster"), character.name, details, "Select", () => {
     if (!state.owned.includes(character.id)) return;
-    state.character = character.id;
-    state.energy = Math.min(state.energy, capacity());
-    update();
+    selectCharacter(character);
   });
   const buy = shopRow(element("character-shop"), character.name, details, character.price + " ✦", () => {
     if (state.owned.includes(character.id) || state.dust < character.price) return;
@@ -157,6 +159,15 @@ navigation.forEach(button => button.addEventListener("click", () => {
   });
 }));
 
+function selectCharacter(character) {
+  refresh();
+  state.character = character.id;
+  state.energy = Math.min(state.energy, capacity());
+  update();
+}
+
+element("showcase-select").addEventListener("click", () => selectCharacter(showcase));
+
 function update() {
   refresh();
   save();
@@ -170,7 +181,13 @@ function update() {
   element("quest").textContent = "Harvest 35 times today · " + Math.min(35, state.taps) + " / 35";
   element("claim").textContent = state.claimed ? "Reward claimed" : "Claim 75 stardust";
   element("claim").disabled = state.claimed || state.taps < 35;
-  element("active-character").textContent = selected().name + " · " + selected().core;
+  const character = selected();
+  element("active-character").textContent = character.name + " · Lv. " + (character.level ?? 1) + " · " + character.core;
+  element("showcase-select").disabled = character.id === showcase.id;
+  element("showcase-select").textContent = character.id === showcase.id ? "Selected" : "Play as Antoan";
+  element("total-taps").textContent = state.totalTaps.toLocaleString();
+  element("total-harvest").textContent = state.totalHarvest.toLocaleString();
+  element("expeditions").textContent = state.expeditions.toLocaleString();
   document.querySelectorAll(".balance").forEach(balance => {
     balance.textContent = state.dust.toLocaleString() + " stardust available";
   });
@@ -202,7 +219,10 @@ element("tap").addEventListener("click", () => {
   refresh();
   if (state.energy < 1) return;
   state.energy--;
-  state.dust += tapYield();
+  const harvested = tapYield();
+  state.dust += harvested;
+  state.totalHarvest += harvested;
+  state.totalTaps++;
   state.taps++;
   telegram?.HapticFeedback?.impactOccurred("light");
   update();
@@ -213,6 +233,7 @@ element("claim").addEventListener("click", () => {
   if (state.claimed || state.taps < 35) return;
   state.claimed = true;
   state.dust += 75;
+  state.expeditions++;
   update();
 });
 
