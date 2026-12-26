@@ -3,13 +3,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ANTVERSE · Nesting</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
-<script src="game.js" defer></script>
+<script src="game.js?v=2" defer></script>
 <main>
 <header><strong>ANTVERSE</strong><span id="rank"></span></header>
+<nav aria-label="Game sections">
+<button class="action" data-screen="play" aria-current="page">Play</button>
+<button class="action" data-screen="characters">Characters</button>
+<button class="action" data-screen="abilities">Abilities</button>
+</nav>
+<div id="play" class="screen">
 <section class="hero">
-<p class="eyebrow">QUEEN BERENICE’S COLONY</p>
+<p class="eyebrow" id="active-character">Queen Berenice</p>
 <h1>Nesting</h1>
 <div class="score"><span id="dust">0</span><small>STARDUST</small></div>
 <button id="tap" aria-label="Harvest stardust"><span aria-hidden="true">✦</span></button>
@@ -23,6 +29,27 @@
 <h2>Daily expedition</h2>
 <p id="quest"></p>
 <button id="claim" class="action">Claim reward</button>
+</section>
+</div>
+<section id="characters" class="screen shop" hidden>
+<h1>Character shop</h1>
+<p class="balance"></p>
+<h2>Select character</h2>
+<div id="roster"></div>
+<h2>Unlock characters</h2>
+<div id="character-shop"></div>
+</section>
+<section id="abilities" class="screen shop" hidden>
+<h1>Ability shop</h1>
+<p class="balance"></p>
+<div id="ability-shop"></div>
+<h2>Mutation lab</h2>
+<p>Merge a force and its paired element through The Fifth. Choose one of the recipe’s three traits.</p>
+<p id="trait-count"></p>
+<label for="recipe">Force + element</label>
+<select id="recipe"></select>
+<p id="mutation-core"></p>
+<div id="traits"></div>
 </section>
 <p id="notice" role="status"></p>
 </main>
