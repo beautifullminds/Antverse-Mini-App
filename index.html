@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ANTVERSE · Nesting</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+<script src="game.js" defer></script>
+<main>
+<header><strong>ANTVERSE</strong><span id="rank"></span></header>
+<section class="hero">
+<p class="eyebrow">QUEEN BERENICE’S COLONY</p>
+<h1>Nesting</h1>
+<div class="score"><span id="dust">0</span><small>STARDUST</small></div>
+<button id="tap" aria-label="Harvest stardust"><span aria-hidden="true">✦</span></button>
+<p id="yield"></p>
+<div class="energy"><span>⚡ Energy</span><span id="energy"></span></div>
+<progress id="meter" max="100" value="100" aria-label="Energy"></progress>
+</section>
+<section class="inventory">
+<h2>Colony upgrades</h2>
+<div id="upgrades"></div>
+<h2>Daily expedition</h2>
+<p id="quest"></p>
+<button id="claim" class="action">Claim reward</button>
+</section>
+<p id="notice" role="status"></p>
+</main>
+</html>
