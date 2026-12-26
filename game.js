@@ -1,241 +1,75 @@
-"use strict";
-
-const telegram = window.Telegram?.WebApp;
-telegram?.ready();
-telegram?.expand();
-
-const key = "antverse-nesting-v1";
-const upgrades = [
-  { name: "BMJewels · Dignity Ring", effect: "+1 stardust per tap", price: 60 },
-  { name: "Potion · Candle of Magic", effect: "+20 maximum energy", price: 90 },
-  { name: "Galaxy · Colony Outpost", effect: "+2 stardust per tap", price: 160 }
+'use strict';
+const $=id=>document.getElementById(id), tg=window.Telegram?.WebApp;
+try{tg?.ready();tg?.expand();tg?.setHeaderColor('#0b0b0f');tg?.setBackgroundColor('#0b0b0f')}catch{}
+const key='antverse-colony-v1', day=()=>new Date().toISOString().slice(0,10), nf=new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const fresh=()=>({traits:[],recipe:"gravity",points:250,lifetime:250,taps:0,energy:500,hero:1,owned:[1],up:[0,0,0,0],claims:[],daily:'',refill:'',runs:{},explored:0,updated:Date.now(),haptics:true});
+let s=fresh();try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Array.isArray(saved.owned)&&Array.isArray(saved.up))s={...s,...saved}}catch{}
+if(!Array.isArray(s.traits))s.traits=[];s.traits=s.traits.slice(0,3);
+try{const old=JSON.parse(localStorage.getItem('antverse-nesting-v1'));if(old&&!localStorage.getItem(key)){const ids={antoan:1,berenice:9,warden:6,scout:7,sentinel:3,weaver:4};s.points=Math.max(0,Number(old.dust)||0);s.lifetime=Math.max(s.points,Number(old.totalHarvest)||0);s.taps=Number(old.totalTaps)||0;s.explored=Number(old.expeditions)||0;s.traits=Array.isArray(old.traits)?old.traits.slice(0,3):[];s.owned=[...new Set([1,...(old.owned||[]).map(x=>ids[x]).filter(Boolean)])];s.hero=1}}catch{}
+const recipes=[
+ {id:'gravity',force:'Gravity',element:'Earth',traits:[['Bedrock','Earth',1,0],['Iron Bastion','Metal',0,16],['Heavy Orbit','Earth',1,6]]},
+ {id:'electromagnetic',force:'Electromagnetism',element:'Air',traits:[['Gust','Air',1,0],['Prism','Light',2,0],['Updraft','Air',0,18]]},
+ {id:'strong',force:'Strong nuclear',element:'Fire',traits:[['Ember','Fire',2,0],['Eclipse','Darkness',1,10],['Forge','Fire',0,22]]},
+ {id:'weak',force:'Weak nuclear',element:'Water',traits:[['Undertow','Water',1,8],['Bloom','Nature',0,24],['Spring','Water',0,18]]}
 ];
-// The four pairings follow page 4 of the BMverse traits diagram.
-const recipes = [
-  { id: "gravity", force: "Gravity", element: "Earth", traits: [
-    ["Bedrock", "Earth", 1, 0], ["Iron Bastion", "Metal", 0, 16], ["Heavy Orbit", "Earth", 1, 6]
-  ] },
-  { id: "electromagnetic", force: "Electromagnetism", element: "Air", traits: [
-    ["Gust", "Air", 1, 0], ["Prism", "Light", 2, 0], ["Updraft", "Air", 0, 18]
-  ] },
-  { id: "strong", force: "Strong nuclear", element: "Fire", traits: [
-    ["Ember", "Fire", 2, 0], ["Eclipse", "Darkness", 1, 10], ["Forge", "Fire", 0, 22]
-  ] },
-  { id: "weak", force: "Weak nuclear", element: "Water", traits: [
-    ["Undertow", "Water", 1, 8], ["Bloom", "Nature", 0, 24], ["Spring", "Water", 0, 18]
-  ] }
-];
-const showcase = { id: "antoan", name: "Antoan Anstian", core: "Space", price: 0, level: 50, tap: 5, energy: 50 };
-const characters = [
-  showcase,
-  { id: "berenice", name: "Queen Berenice", core: "The Fifth", price: 0, tap: 0, energy: 0 },
-  { id: "warden", name: "Earth Warden", core: "Quintessence", price: 90, tap: 0, energy: 25 },
-  { id: "scout", name: "Air Scout", core: "Space", price: 115, tap: 1, energy: 10 },
-  { id: "sentinel", name: "Fire Sentinel", core: "The Fifth", price: 145, tap: 2, energy: 0 },
-  { id: "weaver", name: "Water Weaver", core: "Quintessence", price: 170, tap: 1, energy: 30 }
-];
-const traitLimit = 3;
-const traitPrice = 40;
-const allTraits = recipes.flatMap(recipe => recipe.traits);
-
-const element = id => document.getElementById(id);
-const fresh = { dust: 0, energy: 100, levels: [0, 0, 0], updated: Date.now(), day: "", taps: 0, claimed: false, owned: ["berenice"], character: "berenice", traits: [], totalTaps: 0, totalHarvest: 0, expeditions: 0 };
-let state = fresh;
-try {
-  const saved = JSON.parse(localStorage.getItem(key));
-  if (saved && Array.isArray(saved.levels) && saved.levels.length === upgrades.length) state = { ...fresh, ...saved };
-} catch {
-  // Play remains available if browser storage is blocked.
+const traitLimit=3,traitPrice=40,allTraits=recipes.flatMap(r=>r.traits),traitBonus=index=>allTraits.reduce((n,t)=>n+(s.traits.includes(t[0])?t[index]:0),0);
+const recipePicker=$('recipe');recipePicker.innerHTML=recipes.map(r=>'<option value="'+r.id+'">'+r.force+' + '+r.element+'</option>').join('');recipePicker.value=recipes.some(r=>r.id===s.recipe)?s.recipe:'gravity';recipePicker.onchange=()=>{s.recipe=recipePicker.value;save();renderTraits()};
+function renderTraits(){const r=recipes.find(r=>r.id===recipePicker.value)||recipes[0];$('traitCount').textContent=s.traits.length+' / 3 traits created'+(s.traits.length?' · '+s.traits.join(', '):'');$('traits').innerHTML=r.traits.map(([n,m,t,e])=>'<article class="card"><div class="cardtext"><h3>'+n+'</h3><p>'+m+' · +'+t+' tap power · +'+e+' max energy</p></div><button class="action" data-trait="'+n+'" '+(s.traits.includes(n)||s.traits.length>=traitLimit||s.points<traitPrice?'disabled':'')+'>'+(s.traits.includes(n)?'Created':'Create · 40 ANT')+'</button></article>').join('')}
+let tab='colony', filter='All', combo=0,lastTap=0,toastTimer, lastTick=Date.now();
+const hero=()=>CATALOG.find(x=>x.id===s.hero)||CATALOG[0], heroLevel=()=>s.hero===1?50:1+Math.floor(Math.sqrt(s.taps/100)), maxEnergy=()=>500+(s.hero===1?50:0)+traitBonus(3)+s.up[1]*150+s.owned.filter(i=>CATALOG.find(a=>a.id===i)?.category==='Potions').length*100;
+const tapPower=()=>1+s.up[0]*2+(s.hero===1?5:Math.ceil(s.hero/3))+traitBonus(2)+s.owned.filter(i=>CATALOG.find(a=>a.id===i)?.category==='Jewels').length;
+const regen=()=>2+s.up[2], hourly=()=>s.up[3]*120+s.owned.filter(i=>CATALOG.find(a=>a.id===i)?.category==='Artifacts').length*120;
+const earn=n=>{s.points+=n;s.lifetime+=n},save=()=>{s.updated=Date.now();try{localStorage.setItem(key,JSON.stringify(s))}catch{}};
+const offline=Math.max(0,Math.min(8*3600,(Date.now()-s.updated)/1000));if(offline>5){earn(offline*hourly()/3600);s.energy=Math.min(maxEnergy(),s.energy+offline*regen())}
+const ranks=['Scout','Worker','Sentinel','Engineer','Commander','Monarch','Cosmic Legend'];
+function level(){return Math.floor(Math.sqrt(s.lifetime/500))+1}
+function rank(){return ranks[Math.min(ranks.length-1,Math.floor((level()-1)/3))]}
+function fmt(n){return nf.format(Math.floor(n))}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2300)}
+function haptic(){if(s.haptics)try{tg?.HapticFeedback?.impactOccurred('light')}catch{}}
+const navs=[['colony','⌂','Colony'],['lab','⬡','Abilities'],['vault','◇','Characters'],['galaxy','◎','Galaxy'],['missions','✓','Missions']];
+for(const id of ['desktopnav','mobilenav'])$(id).innerHTML=navs.map(([t,i,n])=>'<button class="navbtn" data-tab="'+t+'"><span class="navicon">'+i+'</span>'+n+'</button>').join('');
+function openTab(t){if(!navs.some(x=>x[0]===t))return;tab=t;document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===t));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));renderPage();window.scrollTo(0,0)}
+function update(){
+ $('points').textContent=fmt(s.points);$('power').textContent='+'+tapPower();$('rate').textContent=fmt(hourly());$('energy').textContent=fmt(s.energy)+' / '+maxEnergy();$('energybar').style.width=100*s.energy/maxEnergy()+'%';
+ $('heroName').textContent=hero().name;if($('heroImg').getAttribute('src')!==hero().image){$('heroImg').src=hero().image;$('heroImg').alt=hero().name}
+ $('rank').textContent='HERO · LV '+heroLevel();$('rankName').textContent=rank();const next=level()**2*500,prev=(level()-1)**2*500;$('rankInfo').textContent=fmt(next-s.lifetime)+' XP to level '+(level()+1);$('xpbar').style.width=100*(s.lifetime-prev)/(next-prev)+'%';
+ $('mobileTaps').textContent=$('totalTaps').textContent=fmt(s.taps);$('mobileEarned').textContent=fmt(s.lifetime);$('mobileExpeditions').textContent=$('completed').textContent=fmt(s.explored);$('lifetime').textContent=fmt(s.lifetime);$('collected').textContent=s.owned.length+' / '+CATALOG.length;$('vaultcount').textContent=s.owned.length+' / '+CATALOG.length+' UNLOCKED';
+ $('daily').disabled=s.daily===day();$('daily').textContent=s.daily===day()?'✓ Supply claimed':'◉ Daily supply';$('refill').disabled=s.refill===day();
+ const m=missions.find(m=>!s.claims.includes(m.id));$('objective').textContent=m?m.name:'All missions complete';$('objectiveProgress').textContent=m?fmt(Math.min(m.get(),m.goal))+' / '+fmt(m.goal):'You are a colony legend';
 }
-
-// The showcase is available on both new and existing saves.
-if (!state.owned.includes(showcase.id)) state.owned = [...state.owned, showcase.id];
-const selected = () => characters.find(character => character.id === state.character) ?? characters[1];
-const traitBonus = index => allTraits.reduce((sum, trait) => sum + (state.traits.includes(trait[0]) ? trait[index] : 0), 0);
-const capacity = () => 100 + 20 * state.levels[1] + selected().energy + traitBonus(3);
-const tapYield = () => 1 + state.levels[0] + 2 * state.levels[2] + selected().tap + traitBonus(2);
-const cost = index => upgrades[index].price * (state.levels[index] + 1);
-
-function refresh() {
-  const now = Date.now();
-  const day = new Date(now).toISOString().slice(0, 10);
-  if (state.day !== day) Object.assign(state, { day, taps: 0, claimed: false });
-  const recovered = Math.floor((now - state.updated) / 4000);
-  if (recovered > 0) {
-    state.energy = Math.min(capacity(), state.energy + recovered);
-    state.updated += recovered * 4000;
-  }
+const upgrades=[{name:'Quantum mandibles',desc:'Add +2 points per tap',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/engineer-portrait.webp',base:100},{name:'Energy reservoir',desc:'Expand maximum energy by 150',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/nfts/stone_of_god_ring.webp',base:150},{name:'Bio-reactor',desc:'Regenerate +1 energy per second',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/nfts/magical_potion.webp',base:200},{name:'Nesting station',desc:'Harvest +120 points per hour, even offline (8 hour cap)',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/city.webp',base:300}];
+function cost(i){return Math.ceil(upgrades[i].base*1.75**s.up[i])}
+const missions=[{id:'tap100',name:'First contact',desc:'Tap your commander 100 times',get:()=>s.taps,goal:100,reward:250},{id:'tap500',name:'Power surge',desc:'Tap your commander 500 times',get:()=>s.taps,goal:500,reward:800},{id:'up3',name:'Master engineer',desc:'Purchase 3 upgrades',get:()=>s.up.reduce((a,b)=>a+b,0),goal:3,reward:500},{id:'own5',name:'Assemble the squad',desc:'Unlock 5 assets',get:()=>s.owned.length,goal:5,reward:700},{id:'exp3',name:'Beyond the stars',desc:'Complete 3 expeditions',get:()=>s.explored,goal:3,reward:1000},{id:'earn5000',name:'Colony ascendant',desc:'Earn 5,000 lifetime points',get:()=>s.lifetime,goal:5000,reward:1500},{id:'collectall',name:'Guardian of ANTVERSE',desc:'Unlock every catalog asset',get:()=>s.owned.length,goal:21,reward:5000}];
+const worlds=[{name:'Cyber City',desc:'Reconnaissance · 30 seconds',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/city.webp',seconds:30,cost:45,reward:100},{name:'DOT-X Universe',desc:'Deep space · 90 seconds',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/nfts/dotx_universe_hand.webp',seconds:90,cost:100,reward:280},{name:'DOT-X War Zone',desc:'Salvage mission · 3 minutes',img:'https://antverse-colony-ascension.gildedbutterfly4.chatgpt.site/assets/nfts/bloody_war.webp',seconds:180,cost:180,reward:600}];
+const price=a=>a.id===1?0:Math.round((a.category==='Characters'?200:150)+a.id*80);
+const perk=a=>a.category==='Characters'?'Equip for tap power':a.category==='Jewels'?'+1 tap power':a.category==='Potions'?'+100 max energy':a.category==='Artifacts'?'+120 points/hour':'Collectible artwork';
+function renderPage(){
+ update();
+ if(tab==='lab')renderTraits();
+ if(tab==='lab')$('upgrades').innerHTML=upgrades.map((u,i)=>'<article class="card"><img src="'+u.img+'" alt=""><div class="cardtext"><h3>'+u.name+' · Lv '+s.up[i]+'</h3><p>'+u.desc+'</p></div><button class="action" data-up="'+i+'" '+(s.points<cost(i)||s.up[i]>=20?'disabled':'')+'>'+(s.up[i]>=20?'MAX':fmt(cost(i))+' ANT')+'</button></article>').join('');
+ if(tab==='vault'){
+ $('roster').innerHTML=CATALOG.filter(a=>a.category==='Characters'&&s.owned.includes(a.id)).map(a=>'<article class="asset"><img src="'+a.image+'" alt="'+a.name+'"><div class="details"><small>LV '+(a.id===1?50:1+Math.floor(Math.sqrt(s.taps/100)))+'</small><h3>'+a.name+'</h3><button class="action" data-asset="'+a.id+'" '+(s.hero===a.id?'disabled':'')+'>'+(s.hero===a.id?'EQUIPPED':'Select')+'</button></div></article>').join('');
+ const filters=['All','Characters','Jewels','Potions','Artifacts','Scenes','Music'];$('filters').innerHTML=filters.map(f=>'<button data-filter="'+f+'" class="'+(f===filter?'selected':'')+'">'+f+'</button>').join('');
+ $('catalog').innerHTML=CATALOG.filter(a=>filter==='All'||a.category===filter).map(a=>{const own=s.owned.includes(a.id),active=s.hero===a.id;return '<article class="asset"><img src="'+a.image+'" alt="'+a.name+'" loading="lazy"><div class="details"><small>'+a.collection+' · '+a.category+'</small><h3>'+a.name+'</h3><small>'+perk(a)+'</small><button class="action" data-asset="'+a.id+'" '+(active||(!own&&s.points<price(a))||(own&&a.category!=='Characters')?'disabled':'')+'>'+(active?'EQUIPPED':own?(a.category==='Characters'?'Equip':'Collected'):fmt(price(a))+' ANT · Unlock')+'</button></div></article>'}).join('');
+ }
+ if(tab==='missions')$('missionList').innerHTML=missions.map(m=>{let v=Math.min(m.goal,m.get()),claimed=s.claims.includes(m.id);return '<article class="card"><div class="cardtext"><h3>'+m.name+'</h3><p>'+m.desc+' · '+fmt(v)+'/'+fmt(m.goal)+'</p><div class="meter"><i style="width:'+100*v/m.goal+'%"></i></div></div><button class="action" data-mission="'+m.id+'" '+(claimed||v<m.goal?'disabled':'')+'>'+(claimed?'Claimed':'+'+fmt(m.reward))+'</button></article>'}).join('');
+ if(tab==='galaxy')$('expeditions').innerHTML=worlds.map((w,i)=>{const end=s.runs[i], left=end?Math.max(0,Math.ceil((end-Date.now())/1000)):0;return '<article class="card"><img src="'+w.img+'" alt=""><div class="cardtext"><h3>'+w.name+'</h3><p>'+w.desc+' · +'+w.reward+' ANT</p>'+(end?'<div class="meter"><i style="width:'+100*(1-left/w.seconds)+'%"></i></div>':'')+'</div><button class="action" data-world="'+i+'" '+(left||(!end&&s.energy<w.cost)?'disabled':'')+'>'+(end?(left?left+'s':'Claim'):w.cost+' ⚡ · Launch')+'</button></article>'}).join('');
 }
-
-function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(state));
-  } catch {
-    element("notice").textContent = "Progress is temporary because browser storage is unavailable.";
-  }
-}
-
-const upgradeButtons = upgrades.map((upgrade, index) => {
-  const row = document.createElement("div");
-  row.className = "upgrade";
-  const title = document.createElement("div");
-  title.textContent = upgrade.name;
-  const detail = document.createElement("small");
-  detail.textContent = upgrade.effect;
-  title.append(detail);
-  const button = document.createElement("button");
-  button.className = "action";
-  button.addEventListener("click", () => {
-    refresh();
-    const price = cost(index);
-    if (state.dust < price) return;
-    state.dust -= price;
-    state.levels[index]++;
-    if (index === 1) state.energy += 20;
-    update();
-  });
-  row.append(title, button);
-  element(index < 2 ? "ability-shop" : "upgrades").append(row);
-  return button;
+$('tap').addEventListener('click',event=>{if(s.energy<1){toast('Energy depleted. Recharge or wait.');return}const now=Date.now();combo=now-lastTap<800?combo+1:1;lastTap=now;const bonus=combo%10===0?2:1;let gain=tapPower()*bonus;s.energy-=1;s.taps++;earn(gain);haptic();$('combo').textContent=bonus===2?'✦ COMBO ×2!':combo>1?combo+' HIT COMBO':'TAP TO HARVEST';const rect=$('arena').getBoundingClientRect();const el=document.createElement('span');el.className='float';el.textContent='+'+gain;el.style.left=(event.clientX?Math.max(15,Math.min(rect.width-45,event.clientX-rect.left)):rect.width/2)+'px';el.style.top=(event.clientY?event.clientY-rect.top:rect.height/2)+'px';$('effects').append(el);setTimeout(()=>el.remove(),850);update();save()});
+$('daily').addEventListener('click',()=>{if(s.daily!==day()){s.daily=day();earn(300);toast('Daily supply: +300 ANT points');update();save()}});
+$('refill').addEventListener('click',()=>{if(s.refill!==day()){s.refill=day();s.energy=maxEnergy();toast('Energy fully restored');update();save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-tab]');if(!b||b.disabled)return;let d=b.dataset;
+ if(d.tab){e.preventDefault();openTab(d.tab);return}
+ if(d.trait){const r=recipes.find(r=>r.id===recipePicker.value);if(r?.traits.some(t=>t[0]===d.trait)&&s.traits.length<traitLimit&&!s.traits.includes(d.trait)&&s.points>=traitPrice){s.points-=traitPrice;s.traits.push(d.trait);toast(d.trait+' mutation created');save();renderPage()}return}
+ if(d.filter){filter=d.filter;renderPage();return}
+ if(d.up!==undefined){let i=+d.up,c=cost(i);if(s.points>=c&&s.up[i]<20){s.points-=c;s.up[i]++;toast('Upgrade installed');save();renderPage()}return}
+ if(d.asset){const a=CATALOG.find(x=>x.id===+d.asset);if(!a)return;if(!s.owned.includes(a.id)){let p=price(a);if(s.points<p)return;s.points-=p;s.owned.push(a.id);toast(a.name+' unlocked!')}else if(a.category==='Characters'){s.hero=a.id;s.energy=Math.min(s.energy,maxEnergy());toast(a.name+' equipped')}save();renderPage();return}
+ if(d.mission){let m=missions.find(x=>x.id===d.mission);if(m&&!s.claims.includes(m.id)&&m.get()>=m.goal){s.claims.push(m.id);earn(m.reward);toast('Mission complete: +'+m.reward);save();renderPage()}return}
+ if(d.world!==undefined){let i=+d.world,w=worlds[i];if(s.runs[i]){if(s.runs[i]>Date.now())return;delete s.runs[i];s.explored++;earn(w.reward);toast('Expedition complete: +'+w.reward)}else if(s.energy>=w.cost){s.energy-=w.cost;s.runs[i]=Date.now()+w.seconds*1000;toast('Expedition launched')}save();renderPage()}
 });
-
-function shopRow(container, title, description, label, action) {
-  const row = document.createElement("div");
-  row.className = "upgrade";
-  const details = document.createElement("div");
-  details.textContent = title;
-  const detail = document.createElement("small");
-  detail.textContent = description;
-  details.append(detail);
-  const button = document.createElement("button");
-  button.className = "action";
-  button.textContent = label;
-  button.addEventListener("click", action);
-  row.append(details, button);
-  container.append(row);
-  return button;
-}
-
-const characterRows = characters.map(character => {
-  const details = character.core + " · +" + character.tap + " per tap · +" + character.energy + " max energy";
-  const select = shopRow(element("roster"), character.name, details, "Select", () => {
-    if (!state.owned.includes(character.id)) return;
-    selectCharacter(character);
-  });
-  const buy = shopRow(element("character-shop"), character.name, details, character.price + " ✦", () => {
-    if (state.owned.includes(character.id) || state.dust < character.price) return;
-    state.dust -= character.price;
-    state.owned.push(character.id);
-    update();
-  });
-  return { character, select, buy };
-});
-
-const recipePicker = element("recipe");
-const traitButtons = recipes.flatMap(recipe => {
-  const option = document.createElement("option");
-  option.value = recipe.id;
-  option.textContent = recipe.force + " + " + recipe.element;
-  recipePicker.append(option);
-  return recipe.traits.map(([name, magic, tap, energy]) => {
-    const button = shopRow(element("traits"), name, magic + " · +" + tap + " per tap · +" + energy + " max energy", "", () => {
-      if (recipePicker.value !== recipe.id || state.traits.includes(name) || state.traits.length >= traitLimit || state.dust < traitPrice) return;
-      state.dust -= traitPrice;
-      state.traits.push(name);
-      update();
-    });
-    return { recipe, name, button };
-  });
-});
-recipePicker.addEventListener("change", update);
-
-const navigation = document.querySelectorAll("[data-screen]");
-navigation.forEach(button => button.addEventListener("click", () => {
-  navigation.forEach(item => {
-    const active = item === button;
-    element(item.dataset.screen).hidden = !active;
-    if (active) item.setAttribute("aria-current", "page");
-    else item.removeAttribute("aria-current");
-  });
-}));
-
-function selectCharacter(character) {
-  refresh();
-  state.character = character.id;
-  state.energy = Math.min(state.energy, capacity());
-  update();
-}
-
-element("showcase-select").addEventListener("click", () => selectCharacter(showcase));
-
-function update() {
-  refresh();
-  save();
-  element("dust").textContent = state.dust.toLocaleString();
-  element("rank").textContent = "Colony Lv. " + (1 + state.levels.reduce((sum, level) => sum + level, 0));
-  element("yield").textContent = "+" + tapYield() + " stardust per tap";
-  element("energy").textContent = state.energy + " / " + capacity();
-  element("meter").max = capacity();
-  element("meter").value = state.energy;
-  element("tap").disabled = state.energy < 1;
-  element("quest").textContent = "Harvest 35 times today · " + Math.min(35, state.taps) + " / 35";
-  element("claim").textContent = state.claimed ? "Reward claimed" : "Claim 75 stardust";
-  element("claim").disabled = state.claimed || state.taps < 35;
-  const character = selected();
-  element("active-character").textContent = character.name + " · Lv. " + (character.level ?? 1) + " · " + character.core;
-  element("showcase-select").disabled = character.id === showcase.id;
-  element("showcase-select").textContent = character.id === showcase.id ? "Selected" : "Play as Antoan";
-  element("total-taps").textContent = state.totalTaps.toLocaleString();
-  element("total-harvest").textContent = state.totalHarvest.toLocaleString();
-  element("expeditions").textContent = state.expeditions.toLocaleString();
-  document.querySelectorAll(".balance").forEach(balance => {
-    balance.textContent = state.dust.toLocaleString() + " stardust available";
-  });
-  characterRows.forEach(({ character, select, buy }) => {
-    const owned = state.owned.includes(character.id);
-    select.parentElement.hidden = !owned;
-    select.disabled = selected().id === character.id;
-    select.textContent = select.disabled ? "Selected" : "Select";
-    buy.parentElement.hidden = owned;
-    buy.disabled = state.dust < character.price;
-  });
-  element("trait-count").textContent = state.traits.length + " / " + traitLimit + " traits created" +
-    (state.traits.length ? " · " + state.traits.join(", ") : "");
-  element("mutation-core").textContent = "The Fifth · Quintessence / Space";
-  traitButtons.forEach(({ recipe, name, button }) => {
-    const owned = state.traits.includes(name);
-    button.parentElement.hidden = recipe.id !== recipePicker.value;
-    button.disabled = owned || state.traits.length >= traitLimit || state.dust < traitPrice;
-    button.textContent = owned ? "Created" : "Create · " + traitPrice + " ✦";
-  });
-  upgradeButtons.forEach((button, index) => {
-    button.textContent = cost(index).toLocaleString() + " ✦";
-    button.disabled = state.dust < cost(index);
-    button.setAttribute("aria-label", "Upgrade " + upgrades[index].name + " for " + cost(index) + " stardust");
-  });
-}
-
-element("tap").addEventListener("click", () => {
-  refresh();
-  if (state.energy < 1) return;
-  state.energy--;
-  const harvested = tapYield();
-  state.dust += harvested;
-  state.totalHarvest += harvested;
-  state.totalTaps++;
-  state.taps++;
-  telegram?.HapticFeedback?.impactOccurred("light");
-  update();
-});
-
-element("claim").addEventListener("click", () => {
-  refresh();
-  if (state.claimed || state.taps < 35) return;
-  state.claimed = true;
-  state.dust += 75;
-  state.expeditions++;
-  update();
-});
-
-update();
-setInterval(update, 1000);
+const name=tg?.initDataUnsafe?.user?.first_name||'Explorer';$('username').textContent=name;
+$('profile').onclick=()=>{$('modalbody').innerHTML='<h2>Colony profile</h2><p id="profileName"></p><p>Level '+level()+' · '+rank()+'</p><p>ANT points are local game scores, not blockchain tokens or cash rewards. Progress is saved to this device.</p><button class="action" id="haptics">Haptics: '+(s.haptics?'ON':'OFF')+'</button>';$('profileName').textContent=name;$('modal').showModal();$('haptics').onclick=()=>{s.haptics=!s.haptics;$('haptics').textContent='Haptics: '+(s.haptics?'ON':'OFF');save()}};
+$('close').onclick=()=>$('modal').close();
+setInterval(()=>{const now=Date.now(),dt=Math.max(0,Math.min(8*3600,(now-lastTick)/1000));lastTick=now;s.energy=Math.min(maxEnergy(),s.energy+regen()*dt);earn(hourly()*dt/3600);if(now-lastTap>900){combo=0;$('combo').textContent='TAP TO HARVEST'};update();if(tab==='galaxy'){document.querySelectorAll('[data-world]').forEach(b=>{const i=+b.dataset.world,w=worlds[i],end=s.runs[i],left=end?Math.max(0,Math.ceil((end-now)/1000)):0;b.disabled=!!left||(!end&&s.energy<w.cost);b.textContent=end?(left?left+'s':'Claim'):w.cost+' ⚡ · Launch';const bar=b.closest('.card').querySelector('.meter i');if(bar)bar.style.width=100*(1-left/w.seconds)+'%'})}else if(tab==='lab'){document.querySelectorAll('[data-trait]').forEach(b=>b.disabled=s.traits.includes(b.dataset.trait)||s.traits.length>=traitLimit||s.points<traitPrice);document.querySelectorAll('[data-up]').forEach(b=>{let i=+b.dataset.up;b.disabled=s.points<cost(i)||s.up[i]>=20})}else if(tab==='vault'){document.querySelectorAll('[data-asset]').forEach(b=>{const a=CATALOG.find(x=>x.id===+b.dataset.asset),own=s.owned.includes(a.id);b.disabled=s.hero===a.id||(!own&&s.points<price(a))||(own&&a.category!=='Characters')})}save()},1000);
+openTab('colony');save();
