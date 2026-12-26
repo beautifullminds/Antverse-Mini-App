@@ -1,0 +1,13 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0c0916;color:#fff1fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 28%,#27163d,transparent 65%);min-height:100dvh}
+main{max-width:480px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom))}
+header,.energy,.upgrade{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong,.eyebrow,small{letter-spacing:.2em}header span,.eyebrow,#yield,.energy,#quest,#notice{color:#cfb9e3}
+.hero{text-align:center;padding-top:38px}.eyebrow,small{font-size:.69rem}h1{font-family:Georgia,serif;font-weight:400;font-size:3.75rem;margin:0 0 14px}h2{font-size:1.05rem;margin-top:24px}
+.score{display:grid;gap:3px}#dust{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.48;cursor:default}button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#tap{display:grid;place-items:center;margin:24px auto 0;width:min(210px,62vw);aspect-ratio:1;border-radius:50%;border:1px solid #d4a2ff;background:radial-gradient(circle at 38% 25%,#6332a1,#211333 66%);box-shadow:0 0 0 8px #542a764f,0 0 48px #a857fa33;transition:transform .12s;user-select:none}
+#tap span{font-size:6rem;color:#ecd2ff;text-shadow:0 0 24px #c57dff}#tap:active{transform:scale(.94)}#yield{font-size:.86rem;margin:20px 0 24px}
+progress{width:100%;height:9px;appearance:none;border:0;background:#2b2037;border-radius:10px;overflow:hidden}progress::-webkit-progress-bar{background:#2b2037}progress::-webkit-progress-value{background:#c99aff}progress::-moz-progress-bar{background:#c99aff}
+.inventory{border-top:1px solid #44334e;margin-top:20px}.upgrade{background:#1a1325;padding:12px;margin:8px 0;border-radius:12px}.upgrade small{display:block;letter-spacing:0;color:#cfb9e3;margin-top:4px}.action{border:1px solid #6c4b81;border-radius:9px;background:#39224b;padding:9px 12px;min-height:44px}#notice{min-height:1.25em}
+@media(prefers-reduced-motion:reduce){#tap{transition:none}}
